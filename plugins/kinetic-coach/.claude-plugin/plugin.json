@@ -1,0 +1,7 @@
+{
+  "name": "kinetic-coach",
+  "displayName": "Kinetic Coach",
+  "version": "0.0.1",
+  "description": "Training, mobility and nutrition coach that uses your own data in Kinetic. Test version with made-up data.",
+  "author": { "name": "Kinetic" }
+}

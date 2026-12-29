@@ -1,0 +1,1 @@
+{ "mcpServers": { "kinetic": { "type": "http", "url": "https://nrmcgzragiklkuydgkzr.supabase.co/functions/v1/mcp" } } }
