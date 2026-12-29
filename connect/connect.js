@@ -21,21 +21,24 @@
     message('It did not work', (error && error.message ? error.message + '. ' : '') + 'Start again from Claude.');
   };
 
+  // Test version: one shared account with made-up data, no email. The real page asks for the code in the email.
   const login = () => {
-    const email = el('input', '', { type: 'email', id: 'email', placeholder: 'Email', autocomplete: 'email', required: true });
-    email.setAttribute('aria-label', 'Email');
-    const button = el('button', 'Send login email');
-    button.onclick = async () => {
-      if (!email.reportValidity()) return;
+    const code = el('input', '', { type: 'text', id: 'code', placeholder: 'Test code', autocomplete: 'off', required: true });
+    code.setAttribute('aria-label', 'Test code');
+    code.setAttribute('autocapitalize', 'none');
+    const wrong = el('p', '');
+    const button = el('button', 'Log in');
+    const submit = async () => {
+      if (!code.reportValidity()) return;
       button.disabled = true;
-      const { error } = await client.auth.signInWithOtp({
-        email: email.value.trim(),
-        options: { emailRedirectTo: location.origin + location.pathname + '?authorization_id=' + encodeURIComponent(id) },
-      });
-      if (error) return failed(error);
-      message('Check your email', 'Open the link in this same browser, within ten minutes.');
+      const { error } = await client.auth.signInWithPassword({ email: 'test@example.com', password: code.value.trim().toLowerCase() });
+      button.disabled = false;
+      if (error) { wrong.textContent = error.message === 'Invalid login credentials' ? 'Wrong code.' : error.message; return; }
+      ask().catch(failed);
     };
-    show(el('h1', 'Log in to Kinetic'), el('p', 'Test version with made-up data.', { className: 'sub' }), email, button);
+    button.onclick = submit;
+    code.onkeydown = (event) => { if (event.key === 'Enter') submit(); };
+    show(el('h1', 'Log in to Kinetic'), el('p', 'Test version with made-up data.', { className: 'sub' }), code, wrong, button);
   };
 
   const ask = async () => {
